@@ -78,6 +78,28 @@ services:
       timeout: 5s
       retries: 5
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - shared
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "check_port_listener", "5672" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
   phpmyadmin:
     image: phpmyadmin:latest
     container_name: phpmyadmin
@@ -119,4 +141,5 @@ volumes:
   mysql_data:
   postgres_data:
   redis_data:
+  rabbitmq_data:
   pgadmin_data:
